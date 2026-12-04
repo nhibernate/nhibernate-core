@@ -3,7 +3,7 @@
 
   <PropertyGroup>
     <Description>Tool to Generate Hbm classes for use by NHibernate.</Description>
-    <TargetFrameworks>net472;net10.0</TargetFrameworks>
+    <TargetFrameworks>net472;net11.0</TargetFrameworks>
     <AssemblyName>HbmXsd</AssemblyName>
     <AssemblyTitle>NHibernate.Tool.HbmXsd</AssemblyTitle>
     <OutputType>Exe</OutputType>
@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="!$(NhNetFx)">
-    <PackageReference Include="System.CodeDom" Version="10.0.11" />
+    <PackageReference Include="System.CodeDom" Version="11.0.0" />
   </ItemGroup>
 
 </Project>
