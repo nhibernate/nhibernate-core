@@ -29,6 +29,8 @@ jobs:
         global-json-file: global.json
 
     - name: Generate Async code
+      env:
+        DOTNET_ROLL_FORWARD: Major
       run: |
         pushd src
         dotnet tool restore
