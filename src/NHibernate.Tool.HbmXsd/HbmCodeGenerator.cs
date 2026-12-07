@@ -8,7 +8,7 @@ namespace NHibernate.Tool.HbmXsd
 	/// <summary>
 	/// Responsible for generating the NHibernate.Cfg.MappingSchema.Hbm* classes from nhibernate-mapping.xsd.
 	/// </summary>
-	public class HbmCodeGenerator : XsdCodeGenerator
+	public class HbmCodeGenerator(XmlTextNodeMode textNodeMode) : XsdCodeGenerator
 	{
 		private const string GeneratedCodeNamespace = "NHibernate.Cfg.MappingSchema";
 		private const string MappingSchemaResourceName = "NHibernate.Tool.HbmXsd.nhibernate-mapping.xsd";
@@ -35,6 +35,8 @@ namespace NHibernate.Tool.HbmXsd
 		{
 			new ImproveHbmTypeNamesCommand(code).Execute();
 			new ImproveEnumFieldsCommand(code).Execute();
+			if (textNodeMode != XmlTextNodeMode.Legacy)
+				new ImproveTextFieldsCommand(code, textNodeMode == XmlTextNodeMode.LegacyCompat).Execute();
 
 			// TODO: Rename class fields?
 		}
