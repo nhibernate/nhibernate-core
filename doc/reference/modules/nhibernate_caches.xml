@@ -85,7 +85,7 @@
 					<listitem>
 						<para>
 							Uses <literal>NCache</literal>. NCache is a commercial distributed caching system with a provider for NHibernate. 
-							The NCache Express version is free for use, see 
+							The NCache Open-Source version is free for use, see 
 							<ulink url="http://www.alachisoft.com/ncache/">NCache Express homepage</ulink>
 							for more information.
 						</para>
