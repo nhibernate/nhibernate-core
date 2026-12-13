@@ -424,7 +424,7 @@ public class XmlCodeExporter
 
 				generatedCodeAttribute = new CodeAttributeDeclaration(typeof (GeneratedCodeAttribute).FullName,
 					new CodeAttributeArgument(new CodePrimitiveExpression(name.Name)),
-					new CodeAttributeArgument(new CodePrimitiveExpression(version?.InformationalVersion ?? name.Version.ToString())));
+					new CodeAttributeArgument(new CodePrimitiveExpression(name.Version.ToString())));
 			}
 
 			return generatedCodeAttribute;

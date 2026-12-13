@@ -1,5 +1,10 @@
 Run this command from the root of the repository:
 
-dotnet run --project src/NHibernate.Tool.HbmXsd -f net10.0 -- src/NHibernate/Cfg/MappingSchema/Hbm.generated.cs
+dotnet run --project src/NHibernate.Tool.HbmXsd -f net10.0 -- --legacy-compat src/NHibernate/Cfg/MappingSchema/Hbm.generated.cs
 
 Use "-f net472" to run the tool on the .NET Framework instead.
+
+The options set how the generated classes hold the text of mixed content elements:
+- default: the Text field as an object[], which `XmlSerializer` does not split.
+- --legacy: an [XmlText] string[] Text field. From .NET 11, `XmlSerializer` splits this text at each whitespace.
+- --legacy-compat: the string[] Text field, which XmlSerializer ignores, and an object[] TextCompat property, which stores its value in Text.
