@@ -85,12 +85,11 @@ namespace NHibernate.Mapping.ByCode
 		{
 			string result;
 			var setting = new XmlWriterSettings { Indent = true };
-			var serializer = new XmlSerializer(typeof(HbmMapping));
 			using (var memStream = new MemoryStream(2048))
 			{
 				using (XmlWriter xmlWriter = XmlWriter.Create(memStream, setting))
 				{
-					serializer.Serialize(xmlWriter, hbmElement);
+					HbmMappingSerializer.Writer.Serialize(xmlWriter, hbmElement);
 				}
 				memStream.Position = 0;
 				using (var sr = new StreamReader(memStream))

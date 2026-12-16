@@ -8,14 +8,13 @@ namespace NHibernate.Cfg
 {
 	public class NamedXmlDocument
 	{
-		private static readonly XmlSerializer mappingDocumentSerializer = new XmlSerializer(typeof (HbmMapping));
 		private readonly string name;
 		private readonly HbmMapping document;
 
 		static NamedXmlDocument() { }
 
 		public NamedXmlDocument(string name, XmlDocument document)
-			: this(name, document, mappingDocumentSerializer)
+			: this(name, document, HbmMappingSerializer.Reader)
 		{
 		}
 

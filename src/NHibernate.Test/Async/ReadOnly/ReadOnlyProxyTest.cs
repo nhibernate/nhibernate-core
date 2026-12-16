@@ -1829,7 +1829,8 @@ namespace NHibernate.Test.ReadOnly
 
 				var dp = new DataPoint();
 				dp.X = 0.1M;
-				dp.Y = (decimal) System.Math.Cos((double) dp.X);
+				// Round to 15 decimal places to match the defined mapping scale
+				dp.Y = decimal.Round((decimal) Math.Cos((double) dp.X), 15);
 				dp.Description = "original";
 				await (s.SaveAsync(dp, cancellationToken));
 				await (t.CommitAsync(cancellationToken));

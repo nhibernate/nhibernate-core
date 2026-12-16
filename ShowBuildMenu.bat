@@ -197,7 +197,10 @@ rem %NANT% test
 rem goto main-menu
 
 :build-async
+setlocal
+set DOTNET_ROLL_FORWARD=Major
 %NANT% generate-async
+endlocal
 goto main-menu
 
 :build-debug

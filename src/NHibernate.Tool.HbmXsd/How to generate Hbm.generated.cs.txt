@@ -1,5 +1,5 @@
 Run this command from the root of the repository:
 
-dotnet run --project src/NHibernate.Tool.HbmXsd -f net10.0 -- src/NHibernate/Cfg/MappingSchema/Hbm.generated.cs
+dotnet run --project src/NHibernate.Tool.HbmXsd -f net11.0 -- src/NHibernate/Cfg/MappingSchema/Hbm.generated.cs
 
 Use "-f net472" to run the tool on the .NET Framework instead.

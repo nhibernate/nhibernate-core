@@ -172,8 +172,8 @@ testSetupMenu() {
 }
 
 testRun(){
-	dotnet test ./src/NHibernate.Test/NHibernate.Test.csproj -f net10.0
-	dotnet test ./src/NHibernate.Test.VisualBasic/NHibernate.Test.VisualBasic.vbproj -f net10.0
+	dotnet test ./src/NHibernate.Test/NHibernate.Test.csproj -f net11.0
+	dotnet test ./src/NHibernate.Test.VisualBasic/NHibernate.Test.VisualBasic.vbproj -f net11.0
 	mainMenu
 }
 
@@ -181,7 +181,7 @@ generateAsync(){
 	cd src
 	dotnet tool restore
 	dotnet restore ./NHibernate.sln
-	dotnet async-generator
+	DOTNET_ROLL_FORWARD=Major dotnet async-generator
 	cd ..
 
 	mainMenu
