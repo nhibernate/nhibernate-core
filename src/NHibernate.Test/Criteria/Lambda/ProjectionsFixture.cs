@@ -84,6 +84,29 @@ namespace NHibernate.Test.Criteria.Lambda
 		}
 
 		[Test]
+		public void ProjectionListAddWithMemberAlias()
+		{
+			ICriteria expected =
+				CreateTestCriteria(typeof(Person), "personAlias")
+					.SetProjection(Projections.ProjectionList()
+						.Add(Projections.Avg("personAlias.Age"), "Age")
+						.Add(Projections.Property("personAlias.Name"), "Name"));
+
+			Person personAlias = null;
+			Person model = null;
+			var projections =
+				Projections.ProjectionList()
+					.Add(Projections.Avg(() => personAlias.Age), () => model.Age)
+					.Add(Projections.Property(() => personAlias.Name), () => model.Name);
+			var actual =
+				CreateTestQueryOver<Person>(() => personAlias)
+					.Select(projections);
+
+			AssertCriteriaAreEqual(expected, actual);
+			Assert.That(projections.Aliases, Is.EqualTo(new[] { "Age", "Name" }));
+		}
+
+		[Test]
 		public void InlineProjectionList()
 		{
 			ICriteria expected =
