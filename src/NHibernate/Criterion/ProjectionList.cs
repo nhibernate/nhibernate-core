@@ -36,7 +36,7 @@ namespace NHibernate.Criterion
 
 		public ProjectionList Add<T>(IProjection projection, Expression<Func<T>> alias)
 		{
-			return Add(projection, ExpressionProcessor.FindMemberExpression(alias.Body));
+			return Add(projection, ExpressionProcessor.FindPropertyExpression(alias.Body));
 		}
 
 		public IType[] GetTypes(ICriteria criteria, ICriteriaQuery criteriaQuery)
