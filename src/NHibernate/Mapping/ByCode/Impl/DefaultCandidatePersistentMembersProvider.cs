@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -48,12 +49,42 @@ namespace NHibernate.Mapping.ByCode.Impl
 			return type.GetFields(ClassFieldsBindingFlags).Where(x=> !x.Name.StartsWith('<'));
 		}
 
+		/// <summary>
+		/// Get all candidate persistent properties or fields, for a given <paramref name="componentClass"/>, in a deterministic order.
+		/// </summary>
+		/// <param name="componentClass">The component type.</param>
+		/// <returns>
+		/// The properties followed by the fields. The members of a base type come before the members of the types deriving
+		/// from it, and the members declared by the same type are in their declaration order.
+		/// </returns>
+		/// <remarks>
+		/// The order of the members is the order of the component columns, which has to be matched by the columns of the
+		/// foreign keys referencing a composite id. So it must not depend on the order of the members yielded by reflection,
+		/// which is unspecified: it varies with the runtime and with the previous reflection calls.
+		/// </remarks>
 		public IEnumerable<MemberInfo> GetComponentMembers(System.Type componentClass)
 		{
-			return GetCandidatePersistentProperties(componentClass, ComponentPropertiesBindingFlags).Concat(GetUserDeclaredFields(componentClass).Cast<MemberInfo>());
+			return OrderByDeclaration(GetCandidatePersistentProperties(componentClass, ComponentPropertiesBindingFlags))
+				.Concat(OrderByDeclaration(GetUserDeclaredFields(componentClass)));
 		}
 
 		#endregion
+
+		private static IEnumerable<MemberInfo> OrderByDeclaration(IEnumerable<MemberInfo> members)
+		{
+			return members
+				.OrderBy(m => GetInheritanceDepth(m.DeclaringType))
+				// Unrelated interfaces can have the same depth. Metadata tokens are comparable only inside a module,
+				// so the members have to be grouped by declaring type first.
+				.ThenBy(m => m.DeclaringType.AssemblyQualifiedName, StringComparer.Ordinal)
+				.ThenBy(m => m.MetadataToken);
+		}
+
+		private static int GetInheritanceDepth(System.Type type)
+		{
+			// An interface always inherits more interfaces than any of its base interfaces.
+			return type.IsInterface ? type.GetInterfaces().Length : type.GetHierarchyFromBase().Count();
+		}
 
 		private IEnumerable<MemberInfo> GetFieldsOfHierarchy(System.Type type)
 		{
