@@ -20,6 +20,7 @@ using NUnit.Framework;
 namespace NHibernate.Test.Linq
 {
     using System.Threading.Tasks;
+    using System.Threading;
     [TestFixture]
     public class OperatorTestsAsync : LinqTestCase
     {
@@ -57,6 +58,56 @@ namespace NHibernate.Test.Linq
 			var expr = Expression.Equal(Expression.UnaryPlus(Expression.PropertyOrField(param, "NumberOfHours")), Expression.Constant(7));
 			var predicate = Expression.Lambda<Func<TimesheetEntry, bool>>(expr, param);
 			Assert.AreEqual(1, await (session.Query<TimesheetEntry>().CountAsync(predicate)));
+		}
+
+		[Test]
+		public async Task ConcatStringAndNumberAsync()
+		{
+			var number = 1;
+
+			await (AssertFindsChaiAsync(p => p.Name + p.ProductId == "Chai1"));
+			await (AssertFindsChaiAsync(p => p.ProductId + p.Name == "1Chai"));
+			await (AssertFindsChaiAsync(p => p.Name + " (" + p.ProductId + ")" == "Chai (1)"));
+			await (AssertFindsChaiAsync(p => (p.Name + p.ProductId).EndsWith("ai1")));
+			await (AssertFindsChaiAsync(p => p.Name + number == "Chai1"));
+			await (AssertFindsChaiAsync(p => p.Name + (p.ProductId + 1) == "Chai2"));
+			await (AssertFindsChaiAsync(p => p.Name + p.Category.CategoryId + p.ProductId == "Chai11"));
+		}
+
+		[Test]
+		public async Task ConcatStringAndNumberInSelectorsAsync()
+		{
+			var expected = (await (db.Products.OrderBy(p => p.ProductId).ToListAsync())).Select(p => p.Name + p.ProductId).ToList();
+
+			Assert.That(
+				await (db.Products.OrderBy(p => p.ProductId).Select(p => p.Name + p.ProductId).ToListAsync()),
+				Is.EqualTo(expected));
+			Assert.That(
+				await (db.Products.GroupBy(p => p.Name + p.ProductId).Select(g => g.Key).ToListAsync()),
+				Is.EquivalentTo(expected));
+			Assert.That(
+				(await (db.Products.OrderBy(p => p.Category.Name + p.ProductId).FirstAsync())).Category.Name,
+				Is.EqualTo("Beverages"));
+		}
+
+		[Test]
+		public async Task ConcatStringAndGuidAsync()
+		{
+			var shipper = await (db.Shippers.OrderBy(s => s.ShipperId).FirstAsync());
+			var text = shipper.CompanyName + shipper.Reference;
+
+			// Some databases yield the uniqueidentifier in upper case
+			Assert.That(
+				await (db.Shippers.Where(s => (s.CompanyName + s.Reference).ToUpper() == text.ToUpper()).Select(s => s.ShipperId).ToListAsync()),
+				Is.EqualTo(new[] { shipper.ShipperId }));
+		}
+
+		private async Task AssertFindsChaiAsync(Expression<Func<Product, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			Assert.That(
+				await (db.Products.Where(predicate).Select(p => p.ProductId).ToListAsync(cancellationToken)),
+				Is.EqualTo(new[] { 1 }),
+				predicate.ToString());
 		}
 	}
 }
