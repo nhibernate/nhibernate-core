@@ -47,5 +47,55 @@ namespace NHibernate.Test.Linq
 			var predicate = Expression.Lambda<Func<TimesheetEntry, bool>>(expr, param);
 			Assert.AreEqual(1, session.Query<TimesheetEntry>().Count(predicate));
 		}
+
+		[Test]
+		public void ConcatStringAndNumber()
+		{
+			var number = 1;
+
+			AssertFindsChai(p => p.Name + p.ProductId == "Chai1");
+			AssertFindsChai(p => p.ProductId + p.Name == "1Chai");
+			AssertFindsChai(p => p.Name + " (" + p.ProductId + ")" == "Chai (1)");
+			AssertFindsChai(p => (p.Name + p.ProductId).EndsWith("ai1"));
+			AssertFindsChai(p => p.Name + number == "Chai1");
+			AssertFindsChai(p => p.Name + (p.ProductId + 1) == "Chai2");
+			AssertFindsChai(p => p.Name + p.Category.CategoryId + p.ProductId == "Chai11");
+		}
+
+		[Test]
+		public void ConcatStringAndNumberInSelectors()
+		{
+			var expected = db.Products.OrderBy(p => p.ProductId).ToList().Select(p => p.Name + p.ProductId).ToList();
+
+			Assert.That(
+				db.Products.OrderBy(p => p.ProductId).Select(p => p.Name + p.ProductId).ToList(),
+				Is.EqualTo(expected));
+			Assert.That(
+				db.Products.GroupBy(p => p.Name + p.ProductId).Select(g => g.Key).ToList(),
+				Is.EquivalentTo(expected));
+			Assert.That(
+				db.Products.OrderBy(p => p.Category.Name + p.ProductId).First().Category.Name,
+				Is.EqualTo("Beverages"));
+		}
+
+		[Test]
+		public void ConcatStringAndGuid()
+		{
+			var shipper = db.Shippers.OrderBy(s => s.ShipperId).First();
+			var text = shipper.CompanyName + shipper.Reference;
+
+			// Some databases yield the uniqueidentifier in upper case
+			Assert.That(
+				db.Shippers.Where(s => (s.CompanyName + s.Reference).ToUpper() == text.ToUpper()).Select(s => s.ShipperId).ToList(),
+				Is.EqualTo(new[] { shipper.ShipperId }));
+		}
+
+		private void AssertFindsChai(Expression<Func<Product, bool>> predicate)
+		{
+			Assert.That(
+				db.Products.Where(predicate).Select(p => p.ProductId).ToList(),
+				Is.EqualTo(new[] { 1 }),
+				predicate.ToString());
+		}
 	}
 }

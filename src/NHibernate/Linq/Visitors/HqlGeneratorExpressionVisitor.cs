@@ -352,9 +352,13 @@ possible solutions:
 					return _hqlTreeBuilder.BooleanOr(lhs.ToBooleanExpression(), rhs.ToBooleanExpression());
 
 				case ExpressionType.Add:
-					if (expression.Left.Type == typeof (string) && expression.Right.Type == typeof(string))
+					// Only a string concatenation yields a string, whatever the types of its operands are (e.g. o.Name + o.Number)
+					if (expression.Type == typeof(string))
 					{
-						return _hqlTreeBuilder.MethodCall("concat", lhs, rhs);
+						return _hqlTreeBuilder.MethodCall(
+							"concat",
+							ConvertConcatOperand(expression.Left, lhs),
+							ConvertConcatOperand(expression.Right, rhs));
 					}
 					return _hqlTreeBuilder.Add(lhs, rhs);
 
@@ -387,6 +391,37 @@ possible solutions:
 			}
 
 			throw new InvalidOperationException();
+		}
+
+		/// <summary>
+		/// Converts an operand of a string concatenation to a string, as its <see cref="object.ToString"/> method would do.
+		/// </summary>
+		private HqlExpression ConvertConcatOperand(Expression expression, HqlExpression operand)
+		{
+			// An operand which is not a string is converted to an object for calling string.Concat(object, object)
+			while (expression.NodeType == ExpressionType.Convert && expression.Type == typeof(object))
+			{
+				expression = ((UnaryExpression) expression).Operand;
+			}
+
+			if (expression.Type == typeof(string))
+			{
+				return operand;
+			}
+
+			var type = ExpressionsHelper.GetType(_parameters, expression);
+			if (type == null)
+			{
+				return operand;
+			}
+
+			var sqlTypes = type.SqlTypes(_parameters.SessionFactory);
+			if (sqlTypes.Length != 1 || sqlTypes[0].DbType.IsStringType())
+			{
+				return operand;
+			}
+
+			return _hqlTreeBuilder.MethodCall(type.ReturnedClass == typeof(Guid) ? "strguid" : "str", operand);
 		}
 
 		private System.Type GetExpressionType(Expression expression)
